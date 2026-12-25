@@ -1,43 +1,31 @@
-const Listing = require("../models/listing.js");
-const Review = require("../models/review.js");
+const mongoose = require("mongoose");
 
-// ================= CREATE REVIEW =================
-module.exports.createReview = async (req, res) => {
-    const listing = await Listing.findById(req.params.id);
+const Schema = mongoose.Schema;
 
-    if (!listing) {
-        req.flash("error", "Listing not found!");
-        return res.redirect("/listings");
+const reviewSchema = new Schema({
+
+    comment: {
+        type: String,
+        required: true
+    },
+
+    rating: {
+        type: Number,
+        min: 1,
+        max: 5,
+        required: true
+    },
+
+    createdAt: {
+        type: Date,
+        default: Date.now
+    },
+
+    author: {
+        type: Schema.Types.ObjectId,
+        ref: "User"
     }
 
-    const newReview = new Review(req.body.review);
+});
 
-    newReview.author = req.user._id;
-
-    await newReview.save();
-
-    listing.reviews.push(newReview._id);
-
-    await listing.save();
-
-    req.flash("success", "New review added successfully!");
-
-    res.redirect(`/listings/${listing._id}`);
-};
-
-// ================= DELETE REVIEW =================
-module.exports.destroyReview = async (req, res) => {
-    const { id, reviewId } = req.params;
-
-    await Listing.findByIdAndUpdate(id, {
-        $pull: {
-            reviews: reviewId
-        }
-    });
-
-    await Review.findByIdAndDelete(reviewId);
-
-    req.flash("success", "Review deleted successfully!");
-
-    res.redirect(`/listings/${id}`);
-};
+module.exports = mongoose.model("Review", reviewSchema);
