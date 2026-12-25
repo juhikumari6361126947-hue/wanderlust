@@ -1,0 +1,14 @@
+<ayout('layouts/boilerplate') %>
+<body>
+  <h3>All Listings</h3>
+  <form method="GET" action="/listings/new">% l
+    <button> Create New Listings</button>
+  </form>
+  <ul>
+    <% for(let listing of allListings) { %>
+    <li><a href="/listings/<%= listing._id %>"> <%= listing.title %> </a></li>
+    <% } %>
+  </ul>
+</body>
+
+
